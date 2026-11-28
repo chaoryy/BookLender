@@ -107,7 +107,6 @@ public class Employee {
                 ", name='" + name + '\'' +
                 ", lastName='" + lastName + '\'' +
                 ", email='" + email + '\'' +
-                ", password='" + password + '\'' +
                 ", currentBooksId=" + currentBooksId +
                 ", prevBooksId=" + prevBooksId +
                 ", role=" + role +

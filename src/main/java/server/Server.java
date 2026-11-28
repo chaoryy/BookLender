@@ -98,6 +98,7 @@ public abstract class Server {
         try {
             byte[] bytes = "404 NOT FOUND".getBytes(StandardCharsets.UTF_8);
             sendByteData(exchange, ResponseCodes.NOT_FOUND, ContentType.TEXT_PLAIN, bytes);
+            exchange.close();
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -107,6 +108,7 @@ public abstract class Server {
         try {
             byte[] bytes = "500 INTERNAL SERVER ERROR".getBytes(StandardCharsets.UTF_8);
             sendByteData(exchange, ResponseCodes.SERVER_ERROR, ContentType.TEXT_PLAIN, bytes);
+            exchange.close();
         } catch (IOException e) {
             e.printStackTrace();
         }

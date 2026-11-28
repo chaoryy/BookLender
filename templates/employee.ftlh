@@ -12,6 +12,7 @@
         <div>
             <h2>${(employee.name)!""} ${(employee.lastName)!""}</h2>
             <p>ID: ${(employee.id)!"ID not found"}</p>
+            <p>Email: ${(employee.email)!"Email not found"}</p>
             <p>Role: ${(employee.role.roleName)!"Not specified"}</p>
             <a href="/employee/prev">Previous books</a>
             <a href="/employee/current">Current books</a>

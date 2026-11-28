@@ -32,6 +32,7 @@ public class BookLenderServer extends Server {
     private final EmployeeService employeeService;
     private final Configuration freemarker = initFreeMarker();
     private static final int EMPLOYEE_ID = 3;
+    private Employee currentEmployee;
 
     public BookLenderServer(String host, int port,
                             BookService bookService,
@@ -54,26 +55,14 @@ public class BookLenderServer extends Server {
         registerGet("/login",this::loginGetHandler);
         registerPost("/login", this::loginPostHandler);
         registerGet("/profile",this::profileGetHandler);
-        registerGet("/register_status", this::registerStatusHandler);
-    }
-
-    private void registerStatusHandler(HttpExchange exchange) {
-        Map<String, Object> data = new HashMap<>();
-        renderTemplate(exchange, ResponseCodes.OK, "/registration_success.ftlh",data);
     }
 
     private void profileGetHandler(HttpExchange exchange) {
-        List<Employee> employees = employeeService.getAllEmployees();
-        if (employees.isEmpty()) {
-            respond404(exchange);
-            return;
-        }
         Map<String, Object> data = new HashMap<>();
-        data.put("employee", employees.get(0));
-        renderTemplate(
-                exchange, ResponseCodes.OK,
-                "employee.ftlh", data
-        );
+        if (currentEmployee != null) {
+            data.put("employee", currentEmployee);
+        }
+        renderTemplate(exchange, ResponseCodes.OK,"profile.ftlh", data);
     }
 
     private void loginGetHandler(HttpExchange exchange) {
@@ -82,25 +71,25 @@ public class BookLenderServer extends Server {
     }
 
     private void loginPostHandler(HttpExchange exchange) {
-        Map<String, Object> data = new HashMap<>();
         String raw = getBody(exchange);
         Map<String, String> parsed = UrlParseUtils.parseUrlEncoded(raw, "&");
         try {
             String email = validateString(parsed.get("email"));
-            String password = validateString(parsed.get("password"));
-            Employee employee = employeeService.logIn(email, password);
-            data.put("employee", employee);
-            renderTemplate(exchange, ResponseCodes.OK, "employee.ftlh", data);
+            String password = parsed.get("password") == null ? "" : parsed.get("password");
+            currentEmployee = employeeService.logIn(email, password);
+            redirect(exchange, "/profile");
         } catch (IllegalArgumentException e) {
+            Map<String, Object> data = new HashMap<>();
             data.put("error", e.getMessage());
             renderTemplate(exchange, ResponseCodes.BAD_REQUEST, "login.ftlh", data);
-            return;
+        } catch (IOException e) {
+            e.printStackTrace();
+            sendError500(exchange);
         }
     }
 
     private void registerGetHandler(HttpExchange exchange) {
         Map<String, Object> data = new HashMap<>();
-        data.put("roles", Role.values());
         renderTemplate(exchange, ResponseCodes.OK,"register.ftlh", data);
     }
 
@@ -112,15 +101,15 @@ public class BookLenderServer extends Server {
             String name = validateString(parsed.get("name"));
             String lastName = validateString(parsed.get("lastName"));
             String email = validateString(parsed.get("email"));
-            String password = validateString(parsed.get("password"));
+            String password = parsed.get("password") == null ? "" : parsed.get("password");
             employeeService.registerNewEmployee(name, lastName, email, password, Role.USER);
             renderTemplate(exchange, ResponseCodes.OK, "registration_success.ftlh", data);
         } catch (IllegalArgumentException e) {
             data.put("error", e.getMessage());
             renderTemplate(exchange, ResponseCodes.BAD_REQUEST,"register.ftlh", data);
-            return;
         } catch (IOException e) {
             e.printStackTrace();
+            sendError500(exchange);
         }
     }
 
@@ -174,11 +163,26 @@ public class BookLenderServer extends Server {
     }
 
     private void currentBooksHandler(HttpExchange exchange) {
-        employeeBookHandler(exchange, EMPLOYEE_ID, Employee::getCurrentBooksId, "current_books.ftlh");
+        if (!(checkCurrentEmployee(exchange))) return;
+        employeeBookHandler(exchange, currentEmployee.getId(), Employee::getCurrentBooksId, "current_books.ftlh");
     }
 
     private void prevBooksHandler(HttpExchange exchange) {
-        employeeBookHandler(exchange, EMPLOYEE_ID, Employee::getPrevBooksId, "prev_books.ftlh");
+        if (!(checkCurrentEmployee(exchange))) return;
+        employeeBookHandler(exchange, currentEmployee.getId(), Employee::getPrevBooksId, "prev_books.ftlh");
+    }
+
+    private boolean checkCurrentEmployee(HttpExchange exchange) {
+        if (currentEmployee != null) {
+            return true;
+        }
+        try {
+            redirect(exchange, "/login");
+        } catch (IOException e) {
+            e.printStackTrace();
+            sendError500(exchange);
+        }
+        return false;
     }
 
     private Employee checkAndGetEmployeeById(HttpExchange exchange,

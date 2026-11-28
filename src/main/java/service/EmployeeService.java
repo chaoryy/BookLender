@@ -37,7 +37,7 @@ public class EmployeeService {
                 .mapToInt(Employee::getId)
                 .max()
                 .orElse(0) + 1;
-        employeeRepository.addNewEmployee(new Employee(id, name.trim(), lastName.trim(), cleanEmail, password.trim(), role));
+        employeeRepository.addNewEmployee(new Employee(id, name.trim(), lastName.trim(), cleanEmail, password, role));
     }
 
     private void validate(String name, String lastName,
