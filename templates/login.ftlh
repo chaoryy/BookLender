@@ -12,7 +12,7 @@
     <h1>Log In</h1>
     <#if error??>
     <div> ${error}</div>
-</#if>
+    </#if>
 
 <form action="/login" method="post">
     <div>
