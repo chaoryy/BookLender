@@ -47,6 +47,7 @@ public class BookLenderServer extends Server {
     private void registerRoutes() {
         registerGet("/books", this::booksHandler);
         registerGet("/employee", this::employeeHandler);
+        registerGet("/employees", this::employeesHandler);
         registerGet("/book", this::bookHandler);
         registerGet("/employee/current", this::currentBooksHandler);
         registerGet("/employee/prev", this::prevBooksHandler);
@@ -103,7 +104,7 @@ public class BookLenderServer extends Server {
             String email = validateString(parsed.get("email"));
             String password = parsed.get("password") == null ? "" : parsed.get("password");
             employeeService.registerNewEmployee(name, lastName, email, password, Role.USER);
-            renderTemplate(exchange, ResponseCodes.OK, "registration_success.ftlh", data);
+            renderTemplate(exchange, ResponseCodes.OK, "success.ftlh", data);
         } catch (IllegalArgumentException e) {
             data.put("error", e.getMessage());
             renderTemplate(exchange, ResponseCodes.BAD_REQUEST,"register.ftlh", data);
@@ -124,6 +125,12 @@ public class BookLenderServer extends Server {
         Map<String, Object> data = new HashMap<>();
         data.put("books", bookService.getAllBooks());
         renderTemplate(exchange, ResponseCodes.OK,"books.ftlh", data);
+    }
+
+    private void employeesHandler(HttpExchange exchange) {
+        Map<String, Object> data = new HashMap<>();
+        data.put("employees", employeeService.getAllEmployees());
+        renderTemplate(exchange, ResponseCodes.OK, "employees.ftlh", data);
     }
 
     private void bookHandler(HttpExchange exchange) {
@@ -164,12 +171,12 @@ public class BookLenderServer extends Server {
 
     private void currentBooksHandler(HttpExchange exchange) {
         if (!(checkCurrentEmployee(exchange))) return;
-        employeeBookHandler(exchange, currentEmployee.getId(), Employee::getCurrentBooksId, "current_books.ftlh");
+        employeeBookHandler(exchange, currentEmployee.getId(), Employee::getCurrentBooksId, "current.ftlh");
     }
 
     private void prevBooksHandler(HttpExchange exchange) {
         if (!(checkCurrentEmployee(exchange))) return;
-        employeeBookHandler(exchange, currentEmployee.getId(), Employee::getPrevBooksId, "prev_books.ftlh");
+        employeeBookHandler(exchange, currentEmployee.getId(), Employee::getPrevBooksId, "previous.ftlh");
     }
 
     private boolean checkCurrentEmployee(HttpExchange exchange) {

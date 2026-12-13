@@ -1,20 +1,10 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Registration</title>
-</head>
-<body>
-    <div>
-        <h1>Registration</h1>
-        <#if error??>
-            <div> ${error}</div>
-        </#if>
+<#import "components/layout.ftlh" as layout>
 
-        <form action="/register" method="post">
+<@layout.page title="Registration">
+    <div class="form-card">
+        <h1>Registration</h1>
+        <#if error??><div class="error">${error}</div></#if>
+        <form action="/register" method="post" class="space-y-4">
             <div>
                 <label for="name">First name:</label>
                 <input type="text" id="name" name="name" required>
@@ -31,9 +21,8 @@
                 <label for="password">Password:</label>
                 <input type="password" id="password" name="password" required>
             </div>
-            <button type="submit">Register</button>
+            <button type="submit" class="btn w-full">Register</button>
         </form>
-        <a href="/login">Already have an account? Log in</a>
+        <a href="/login" class="link">Already have an account? Log in</a>
     </div>
-</body>
-</html>
+</@layout.page>
