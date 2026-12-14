@@ -3,6 +3,7 @@ package service;
 import models.Book;
 import models.BookLoan;
 import models.Employee;
+import models.LoanView;
 import models.enums.BookLoanStatus;
 import models.enums.BookStatus;
 import repository.BookLoanRepository;
@@ -163,5 +164,19 @@ public class BookLoanService {
             throw new NoSuchElementException("There is no book with id-" + bookId);
         }
         return book;
+    }
+
+    public List<LoanView> getLoanViews() {
+        List<BookLoan> loans = getAllLoans();
+        List<LoanView> loanViews = new ArrayList<>();
+        for (BookLoan loan : loans) {
+            Book book = bookService.getBookById(loan.getBookId());
+            Employee employee = employeeService.getEmployeeById(loan.getEmployeeId());
+
+            loanViews.add(new LoanView(loan.getId(), loan.getBookId(),
+                    book, loan.getEmployeeId(), employee, loan.getBorrowedDate(),
+                    loan.getReturnDate(), loan.getRealReturnDate(), loan.getStatus()));
+        }
+        return loanViews;
     }
 }

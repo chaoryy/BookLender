@@ -17,6 +17,7 @@ import service.EmployeeService;
 import utils.UrlParseUtils;
 
 import java.io.*;
+import java.net.http.HttpClient;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
@@ -30,6 +31,7 @@ import java.util.stream.Collectors;
 public class BookLenderServer extends Server {
     private final BookService bookService;
     private final EmployeeService employeeService;
+    private final BookLoanService bookLoanService;
     private final Configuration freemarker = initFreeMarker();
     private static final int EMPLOYEE_ID = 3;
     private Employee currentEmployee;
@@ -41,16 +43,18 @@ public class BookLenderServer extends Server {
         super(host, port);
         this.bookService = bookService;
         this.employeeService = employeeService;
+        this.bookLoanService = bookLoanService;
         registerRoutes();
     }
 
     private void registerRoutes() {
         registerGet("/books", this::booksHandler);
-        registerGet("/employee", this::employeeHandler);
-        registerGet("/employees", this::employeesHandler);
         registerGet("/book", this::bookHandler);
+        registerGet("/employees", this::employeesHandler);
+        registerGet("/employee", this::employeeHandler);
         registerGet("/employee/current", this::currentBooksHandler);
         registerGet("/employee/prev", this::prevBooksHandler);
+        registerGet("/loans", this::loansHandler);
         registerGet("/register", this::registerGetHandler);
         registerPost("/register", this::registerPostHandler);
         registerGet("/login",this::loginGetHandler);
@@ -119,6 +123,12 @@ public class BookLenderServer extends Server {
             return "";
         }
         return str.trim();
+    }
+
+    private void loansHandler(HttpExchange exchange) {
+        Map<String, Object> data = new HashMap<>();
+        data.put("loans", bookLoanService.getLoanViews());
+        renderTemplate(exchange, ResponseCodes.OK, "loans.ftlh", data);
     }
 
     private void booksHandler(HttpExchange exchange) {
