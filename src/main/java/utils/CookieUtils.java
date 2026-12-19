@@ -17,6 +17,7 @@ public class CookieUtils {
             String[] cookies = header.split(";");
             for (String cookie : cookies) {
                 String[] parts = cookie.trim().split("=", 2);
+                String cookieName = parts[0].trim();
                 if (parts.length == 2 && name.contentEquals(parts[0])) {
                     return parts[1];
                 }

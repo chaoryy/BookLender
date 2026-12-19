@@ -12,10 +12,11 @@ public class Cookie {
     public Cookie(String name, String value) {
         Objects.requireNonNull(name);
         Objects.requireNonNull(value);
-        if (name.isBlank()) {
+        String strippedName = name.strip();
+        if (strippedName.isBlank()) {
             throw new IllegalArgumentException("Cookie name cannot be blank");
         }
-        this.name = name.strip();
+        this.name = strippedName.strip();
         this.value = value;
     }
 
@@ -24,6 +25,9 @@ public class Cookie {
     }
 
     public void setMaxAge(Integer maxAgeInSeconds) {
+        if (maxAgeInSeconds != null && maxAgeInSeconds < 0) {
+            throw new IllegalArgumentException("Max-Age cannot be negative");
+        }
         this.maxAge = maxAgeInSeconds;
     }
 

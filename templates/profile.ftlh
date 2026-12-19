@@ -11,6 +11,11 @@
                 <a href="/employee/current" class="btn">Current books</a>
                 <a href="/employee/prev" class="btn">Previous books</a>
             </div>
+            <form action="/logout" method="post" class="space-y-4">
+                <button type="submit" class="btn w-full !bg-red-600 hover:!bg-red-700 text-white transition-colors">
+                    Log Out
+                </button>
+            </form>
         </div>
     <#else>
         <p class="card text-center">Employee not found.</p>

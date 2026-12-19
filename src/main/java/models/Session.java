@@ -7,7 +7,7 @@ public class Session {
     private final int employeeId;
     private final long expiresAt;
 
-    public Session(String sessionId, int employeeId, long expiresAt) throws IllegalArgumentException{
+    public Session(String sessionId, int employeeId, long expiresAt){
         this.sessionId = Objects.requireNonNull(sessionId);
 
         if (sessionId.isBlank()) {
