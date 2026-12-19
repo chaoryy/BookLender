@@ -14,6 +14,7 @@ import server.enums.ResponseCodes;
 import service.BookLoanService;
 import service.BookService;
 import service.EmployeeService;
+import service.SessionService;
 import utils.UrlParseUtils;
 
 import java.io.*;
@@ -33,6 +34,7 @@ public class BookLenderServer extends Server {
     private final EmployeeService employeeService;
     private final BookLoanService bookLoanService;
     private final Configuration freemarker = initFreeMarker();
+    private final SessionService sessionService = new SessionService();
     private static final int EMPLOYEE_ID = 3;
     private Employee currentEmployee;
 
@@ -82,6 +84,7 @@ public class BookLenderServer extends Server {
             String email = validateString(parsed.get("email"));
             String password = parsed.get("password") == null ? "" : parsed.get("password");
             currentEmployee = employeeService.logIn(email, password);
+            sessionService.createSession(currentEmployee.getId());
             redirect(exchange, "/profile");
         } catch (IllegalArgumentException e) {
             Map<String, Object> data = new HashMap<>();
@@ -227,6 +230,8 @@ public class BookLenderServer extends Server {
                 .filter(Objects::nonNull)
                 .toList();
     }
+
+
 
     protected String getBody(HttpExchange exchange) {
         InputStream inputStream = exchange.getRequestBody();

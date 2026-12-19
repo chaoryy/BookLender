@@ -3,22 +3,26 @@ package service;
 import models.Session;
 import utils.IdUtils;
 
+import java.time.Duration;
 import java.time.Instant;
-import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class SessionService {
+    private static final long SESSION_DURATION_MS = Duration.ofMinutes(10).toMillis();
     private final Map<String, Session> sessions = new ConcurrentHashMap<>();
 
     public String createSession(int employeeId) {
-        String sessionId = IdUtils.makeCode(String.valueOf(employeeId));
-        long expiresAt = Instant.now().toEpochMilli() + 600_000;
+        String sessionId = IdUtils.generateSessionId();
+        long expiresAt = Instant.now().toEpochMilli() + SESSION_DURATION_MS;
         sessions.put(sessionId, new Session(sessionId, employeeId,expiresAt));
         return sessionId;
     }
 
     public Integer getEmployeeId(String sessionId) {
+        if (sessionId == null || sessionId.isBlank()) {
+            return null;
+        }
         Session session = sessions.get(sessionId);
         if (session == null) {
             return null;
@@ -32,6 +36,8 @@ public class SessionService {
     }
 
     public void removeSession(String sessionId) {
-        sessions.remove(sessionId);
+        if (sessionId != null) {
+            sessions.remove(sessionId);
+        }
     }
 }
