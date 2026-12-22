@@ -15,9 +15,11 @@
                 <p class="leading-relaxed whitespace-pre-line">${book.description!""}</p>
                 <div class="flex flex-wrap gap-3 pt-4">
                     <form action="/return" method="post">
+                        <input type="hidden" name="bookId" value="${book.id}">
                         <button type="submit" class="btn">Return</button>
                     </form>
                     <form action="/take" method="post">
+                        <input type="hidden" name="bookId" value="${book.id}">
                         <button type="submit" class="btn">Take</button>
                     </form>
                 </div>

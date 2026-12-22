@@ -58,7 +58,7 @@ public class BookLenderServer extends Server {
         registerPost("/login", this::loginPostHandler);
         registerGet("/profile",this::profileGetHandler);
         registerPost("/logout", this::logoutHandler);
-        registerPost("/take", this::addBookHandler);
+        registerPost("/take", this::borrowBookHandler);
         registerPost("/return", this::returnBookHandler);
     }
 
@@ -182,7 +182,7 @@ public class BookLenderServer extends Server {
         if (getAuthenticatedEmployee(exchange) == null) return;
         Map<String, Object> data = new HashMap<>();
         String sessionId = CookieUtils.getValue(exchange, "sessionId");
-        int bookId = 101;
+        int bookId = 103;
         Book book = bookService.getBookById(bookId);
         if (book == null) {
             respond404(exchange);
@@ -230,20 +230,33 @@ public class BookLenderServer extends Server {
         employeeBookHandler(exchange, employee.getId(), Employee::getPrevBooksId, "previous.ftlh");
     }
 
-    private void addBookHandler(HttpExchange exchange) {
+    private void borrowBookHandler(HttpExchange exchange) {
         Employee employee = getAuthenticatedEmployee(exchange);
         if (employee == null) return;
         String sessionId = CookieUtils.getValue(exchange, "sessionId");
-        int bookId = 101;
+        String raw = getBody(exchange);
+        int bookId;
         try {
-            bookLoanService.borrowBook(bookId ,employee.getId());
+            Map<String, String> parsed = UrlParseUtils.parseUrlEncoded(raw, "&");
+            bookId = Integer.parseInt(validateString(parsed.get("bookId")));
+        } catch (NumberFormatException e) {
+            respond404(exchange);
+            return;
+        }
+        Book book = bookService.getBookById(bookId);
+        if (book == null) {
+            respond404(exchange);
+            return;
+        }
+        try {
+            bookLoanService.borrowBook(bookId, employee.getId());
             flashStore.put(sessionId, "success", "The book has been successfully issued.");
             redirect(exchange, "/book");
         } catch (IOException e) {
             e.printStackTrace();
             sendError500(exchange);
         } catch (IllegalStateException e) {
-            renderBookWithError(exchange, bookId, e.getMessage());
+            renderBookWithError(exchange, book, e.getMessage());
         }
     }
 
@@ -251,16 +264,29 @@ public class BookLenderServer extends Server {
         Employee employee = getAuthenticatedEmployee(exchange);
         if (employee == null) return;
         String sessionId = CookieUtils.getValue(exchange, "sessionId");
-        int bookId = 101;
+        String raw = getBody(exchange);
+        int bookId;
         try {
-            bookLoanService.returnBook(bookId ,employee.getId());
+            Map<String, String> parsed = UrlParseUtils.parseUrlEncoded(raw, "&");
+            bookId = Integer.parseInt(validateString(parsed.get("bookId")));
+        } catch (NumberFormatException e) {
+            respond404(exchange);
+            return;
+        }
+        Book book = bookService.getBookById(bookId);
+        if (book == null) {
+            respond404(exchange);
+            return;
+        }
+        try {
+            bookLoanService.returnBook(bookId, employee.getId());
             flashStore.put(sessionId, "success", "The book has been successfully returned.");
             redirect(exchange, "/book");
         } catch (IOException e) {
             e.printStackTrace();
             sendError500(exchange);
         } catch (IllegalStateException e) {
-            renderBookWithError(exchange, bookId, e.getMessage());
+            renderBookWithError(exchange, book, e.getMessage());
         }
     }
 
@@ -374,8 +400,7 @@ public class BookLenderServer extends Server {
         }
     }
 
-    private void renderBookWithError(HttpExchange exchange, int bookId, String message) {
-        Book book = bookService.getBookById(bookId);
+    private void renderBookWithError(HttpExchange exchange, Book book, String message) {
         if (book == null) {
             respond404(exchange);
             return;

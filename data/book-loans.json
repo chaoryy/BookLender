@@ -5,7 +5,6 @@
     "employeeId": 1,
     "borrowedDate": "2026-11-01",
     "returnDate": "2026-11-22",
-    "realReturnDate": "2026-12-22",
     "status": "ACTIVE"
   },
   {
