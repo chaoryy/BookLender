@@ -6,7 +6,7 @@ import models.Cookie;
 import java.util.List;
 
 public class CookieUtils {
-    public static String getSessionId(HttpExchange exchange, String name) {
+    public static String getValue(HttpExchange exchange, String name) {
         List<String> headers = exchange.getRequestHeaders().get("Cookie");
 
         if (headers == null || headers.isEmpty()) {

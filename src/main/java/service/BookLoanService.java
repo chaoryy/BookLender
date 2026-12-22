@@ -63,7 +63,7 @@ public class BookLoanService {
         bookLoanRepository.updateLoanStatus(id, status);
     }
 
-    public void borrowBook(int employeeId, int bookId) throws IOException {
+    public void borrowBook(int bookId, int employeeId) throws IOException {
         Book book = getBookOrThrow(bookId);
         Employee employee = getEmployeeOrThrow(employeeId);
         if (book.getStatus() != BookStatus.AVAILABLE) {
@@ -102,11 +102,11 @@ public class BookLoanService {
         }
     }
 
-    public void returnBook(int employeeId, int bookId) throws IOException {
+    public void returnBook(int bookId, int employeeId) throws IOException {
         Employee employee = getEmployeeOrThrow(employeeId);
         Book book = getBookOrThrow(bookId);
         if (!hasBook(employee, bookId)) {
-            throw new IllegalStateException(employee + "don't have " + book);
+            throw new IllegalStateException(employee.getName() + " " + employee.getLastName() + "doesn't have " + book.getName());
         }
         BookLoan activeLoan = bookLoanRepository.getActiveLoanByBookId(bookId);
         if (activeLoan == null || activeLoan.getEmployeeId() != employeeId) {

@@ -1,6 +1,9 @@
 <#import "components/layout.ftlh" as layout>
 
 <@layout.page title=(book.name)!"Book" activePage="books">
+    <#include "components/flash.ftlh">
+    <#include "components/error.ftlh">
+
     <#if book??>
         <article class="card flex flex-col sm:flex-row gap-6">
             <#if book.cover?has_content>
@@ -10,6 +13,14 @@
                 <h1>${book.name!""}</h1>
                 <p class="text-slate-500">Author: ${book.author!""}</p>
                 <p class="leading-relaxed whitespace-pre-line">${book.description!""}</p>
+                <div class="flex flex-wrap gap-3 pt-4">
+                    <form action="/return" method="post">
+                        <button type="submit" class="btn">Return</button>
+                    </form>
+                    <form action="/take" method="post">
+                        <button type="submit" class="btn">Take</button>
+                    </form>
+                </div>
             </div>
         </article>
     <#else>

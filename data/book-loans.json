@@ -5,7 +5,7 @@
     "employeeId": 1,
     "borrowedDate": "2026-11-01",
     "returnDate": "2026-11-22",
-    "realReturnDate": null,
+    "realReturnDate": "2026-12-22",
     "status": "ACTIVE"
   },
   {
@@ -41,7 +41,6 @@
     "employeeId": 3,
     "borrowedDate": "2026-10-20",
     "returnDate": "2026-11-03",
-    "realReturnDate": null,
     "status": "OVERDUE"
   },
   {
@@ -68,7 +67,6 @@
     "employeeId": 4,
     "borrowedDate": "2026-11-05",
     "returnDate": "2026-11-19",
-    "realReturnDate": null,
     "status": "ACTIVE"
   },
   {
@@ -88,5 +86,13 @@
     "returnDate": "2026-09-15",
     "realReturnDate": "2026-09-18",
     "status": "RETURNED"
+  },
+  {
+    "id": 11,
+    "bookId": 102,
+    "employeeId": 1,
+    "borrowedDate": "2026-11-02",
+    "returnDate": "2026-11-23",
+    "status": "ACTIVE"
   }
 ]

@@ -12,10 +12,7 @@ import models.Employee;
 import models.enums.Role;
 import server.enums.ContentType;
 import server.enums.ResponseCodes;
-import service.BookLoanService;
-import service.BookService;
-import service.EmployeeService;
-import service.SessionService;
+import service.*;
 import utils.CookieUtils;
 import utils.UrlParseUtils;
 
@@ -33,6 +30,7 @@ public class BookLenderServer extends Server {
     private final BookLoanService bookLoanService;
     private final Configuration freemarker = initFreeMarker();
     private final SessionService sessionService = new SessionService();
+    private final FlashStore flashStore = new FlashStore();
     private static final int EMPLOYEE_ID = 3;
 
     public BookLenderServer(String host, int port,
@@ -59,7 +57,9 @@ public class BookLenderServer extends Server {
         registerGet("/login",this::loginGetHandler);
         registerPost("/login", this::loginPostHandler);
         registerGet("/profile",this::profileGetHandler);
-        registerPost("/logout", this::logoutPostHandler);
+        registerPost("/logout", this::logoutHandler);
+        registerPost("/take", this::addBookHandler);
+        registerPost("/return", this::returnBookHandler);
     }
 
     private void profileGetHandler(HttpExchange exchange) {
@@ -71,13 +71,14 @@ public class BookLenderServer extends Server {
         renderTemplate(exchange, ResponseCodes.OK,"profile.ftlh", data);
     }
 
-    private void logoutPostHandler(HttpExchange exchange) {
-        String sessionId = CookieUtils.getSessionId(exchange, "sessionId");
+    private void logoutHandler(HttpExchange exchange) {
+        String sessionId = CookieUtils.getValue(exchange, "sessionId");
         sessionService.removeSession(sessionId);
         Cookie expiredCookie = Cookie.make("sessionId", "");
         expiredCookie.setHttpOnly(true);
         expiredCookie.setMaxAge(0);
         CookieUtils.addCookie(exchange, expiredCookie);
+        flashStore.clear(sessionId);
         try {
             redirect(exchange, "/login");
         } catch (IOException e) {
@@ -86,9 +87,8 @@ public class BookLenderServer extends Server {
         }
     }
 
-
     private void loginGetHandler(HttpExchange exchange) {
-        String sessionId = CookieUtils.getSessionId(exchange, "sessionId");
+        String sessionId = CookieUtils.getValue(exchange, "sessionId");
         if (sessionService.getEmployeeId(sessionId) != null) {
             try {
                 redirect(exchange, "/profile");
@@ -181,6 +181,7 @@ public class BookLenderServer extends Server {
     private void bookHandler(HttpExchange exchange) {
         if (getAuthenticatedEmployee(exchange) == null) return;
         Map<String, Object> data = new HashMap<>();
+        String sessionId = CookieUtils.getValue(exchange, "sessionId");
         int bookId = 101;
         Book book = bookService.getBookById(bookId);
         if (book == null) {
@@ -188,6 +189,7 @@ public class BookLenderServer extends Server {
             return;
         }
         data.put("book", book);
+        data.put("flash", flashStore.consume(sessionId));
         renderTemplate(exchange, ResponseCodes.OK,"book.ftlh", data);
     }
 
@@ -228,8 +230,42 @@ public class BookLenderServer extends Server {
         employeeBookHandler(exchange, employee.getId(), Employee::getPrevBooksId, "previous.ftlh");
     }
 
+    private void addBookHandler(HttpExchange exchange) {
+        Employee employee = getAuthenticatedEmployee(exchange);
+        if (employee == null) return;
+        String sessionId = CookieUtils.getValue(exchange, "sessionId");
+        int bookId = 101;
+        try {
+            bookLoanService.borrowBook(bookId ,employee.getId());
+            flashStore.put(sessionId, "success", "The book has been successfully issued.");
+            redirect(exchange, "/book");
+        } catch (IOException e) {
+            e.printStackTrace();
+            sendError500(exchange);
+        } catch (IllegalStateException e) {
+            renderBookWithError(exchange, bookId, e.getMessage());
+        }
+    }
+
+    private void returnBookHandler(HttpExchange exchange) {
+        Employee employee = getAuthenticatedEmployee(exchange);
+        if (employee == null) return;
+        String sessionId = CookieUtils.getValue(exchange, "sessionId");
+        int bookId = 101;
+        try {
+            bookLoanService.returnBook(bookId ,employee.getId());
+            flashStore.put(sessionId, "success", "The book has been successfully returned.");
+            redirect(exchange, "/book");
+        } catch (IOException e) {
+            e.printStackTrace();
+            sendError500(exchange);
+        } catch (IllegalStateException e) {
+            renderBookWithError(exchange, bookId, e.getMessage());
+        }
+    }
+
     private Employee getAuthenticatedEmployee(HttpExchange exchange) {
-        String sessionId = CookieUtils.getSessionId(exchange, "sessionId");
+        String sessionId = CookieUtils.getValue(exchange, "sessionId");
         Integer employeeId = sessionService.getEmployeeId(sessionId);
         if (employeeId != null) {
             Employee employee = employeeService.getEmployeeById(employeeId);
@@ -245,7 +281,6 @@ public class BookLenderServer extends Server {
         }
         return null;
     }
-
 
     private Employee checkAndGetEmployeeById(HttpExchange exchange,
                                              int employeeId) {
@@ -272,8 +307,6 @@ public class BookLenderServer extends Server {
                 .filter(Objects::nonNull)
                 .toList();
     }
-
-
 
     protected String getBody(HttpExchange exchange) {
         InputStream inputStream = exchange.getRequestBody();
@@ -339,6 +372,18 @@ public class BookLenderServer extends Server {
             e.printStackTrace();
             sendError500(exchange);
         }
+    }
+
+    private void renderBookWithError(HttpExchange exchange, int bookId, String message) {
+        Book book = bookService.getBookById(bookId);
+        if (book == null) {
+            respond404(exchange);
+            return;
+        }
+        Map<String, Object> data = new HashMap<>();
+        data.put("book", book);
+        data.put("error", message);
+        renderTemplate(exchange, ResponseCodes.BAD_REQUEST, "book.ftlh", data);
     }
 
 
