@@ -6,10 +6,10 @@
     "email": "liam.miller@gmail.com",
     "password": "liam123",
     "currentBooksId": [
+      102,
       101
     ],
     "prevBooksId": [
-      102
     ],
     "role": "USER"
   },

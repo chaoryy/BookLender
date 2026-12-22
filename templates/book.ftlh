@@ -1,27 +1,31 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>${(book.name)!"Book"}</title>
-</head>
-<body>
-<div>
+<#import "components/layout.ftlh" as layout>
+
+<@layout.page title=(book.name)!"Book" activePage="books">
+    <#include "components/flash.ftlh">
+    <#include "components/error.ftlh">
+
     <#if book??>
-        <#if book.cover?has_content>
-            <div>
-                <img src="${book.cover}" alt="${book.name!""}">
+        <article class="card flex flex-col sm:flex-row gap-6">
+            <#if book.cover?has_content>
+                <img src="${book.cover}" alt="${book.name!""}" class="sm:w-56 h-80 rounded-lg object-cover">
+            </#if>
+            <div class="space-y-3">
+                <h1>${book.name!""}</h1>
+                <p class="text-slate-500">Author: ${book.author!""}</p>
+                <p class="leading-relaxed whitespace-pre-line">${book.description!""}</p>
+                <div class="flex flex-wrap gap-3 pt-4">
+                    <form action="/return" method="post">
+                        <input type="hidden" name="bookId" value="${book.id}">
+                        <button type="submit" class="btn">Return</button>
+                    </form>
+                    <form action="/take" method="post">
+                        <input type="hidden" name="bookId" value="${book.id}">
+                        <button type="submit" class="btn">Take</button>
+                    </form>
+                </div>
             </div>
-        </#if>
-        <div>
-            <h2>${book.name!""}</h2>
-            <p>Author: ${book.author!""}</p>
-            <p>Description:<br>${book.description!""}</p>
-        </div>
+        </article>
     <#else>
-        <p>Book not found.</p>
+        <p class="card text-center text-slate-500">Book not found.</p>
     </#if>
-</div>
-</body>
-</html>
+</@layout.page>

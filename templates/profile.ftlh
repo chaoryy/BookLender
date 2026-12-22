@@ -1,24 +1,23 @@
-   <!doctype html>
-   <html lang="en">
-   <head>
-       <meta charset="UTF-8">
-       <meta name="viewport"
-             content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
-       <meta http-equiv="X-UA-Compatible" content="ie=edge">
-       <title>${(employee.name)!"Employee"} ${(employee.lastName)!""}</title>
-   </head>
-   <body>
-       <#if employee??>
-           <div>
-               <h2>${(employee.name)!""} ${(employee.lastName)!""}</h2>
-               <p>ID: ${(employee.id)!"ID not found"}</p>
-               <p>Email: ${(employee.email)!"Email not found"}</p>
-               <p>Role: ${(employee.role.roleName)!"Not specified"}</p>
-               <a href="/employee/prev">Previous books</a>
-               <a href="/employee/current">Current books</a>
-           </div>
-       <#else>
-           <p>Some employee</p>
-       </#if>
-   </body>
-   </html>
+<#import "components/layout.ftlh" as layout>
+
+<@layout.page title="Profile" activePage="profile">
+    <#if employee??>
+        <div class="card max-w-md mx-auto space-y-2">
+            <h1>${(employee.name)!""} ${(employee.lastName)!""}</h1>
+            <p>ID: ${(employee.id)!"ID not found"}</p>
+            <p>Email: ${(employee.email)!"Email not found"}</p>
+            <p>Role: ${(employee.role.roleName)!"Not specified"}</p>
+            <div class="flex flex-wrap gap-3 pt-4">
+                <a href="/employee/current" class="btn">Current books</a>
+                <a href="/employee/prev" class="btn">Previous books</a>
+            </div>
+            <form action="/logout" method="post" class="space-y-4">
+                <button type="submit" class="btn w-full !bg-red-600 hover:!bg-red-700 text-white transition-colors">
+                    Log Out
+                </button>
+            </form>
+        </div>
+    <#else>
+        <p class="card text-center">Employee not found.</p>
+    </#if>
+</@layout.page>
