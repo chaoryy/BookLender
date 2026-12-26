@@ -13,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 public abstract class Server {
     private final HttpServer basicServer;
@@ -25,7 +26,7 @@ public abstract class Server {
     }
 
     private static HttpServer createServer(String host, int port) throws IOException {
-        System.out.printf("Starting basicServer on http://%s:%s/%n", host, port);
+        System.out.printf("Starting basicServer on http://%s:%s/books%n", host, port);
         InetSocketAddress address = new InetSocketAddress(host, port);
         return HttpServer.create(address, 50);
     }
@@ -44,11 +45,15 @@ public abstract class Server {
     }
 
     protected final void registerGet(String route, RouteHandler handler) {
-        getRoutes().put("GET " + route, handler);
+        registerGenericHandler("GET", route, handler);
     }
 
     protected final void registerPost(String route, RouteHandler handler) {
-        getRoutes().put("POST " + route, handler);
+        registerGenericHandler("POST", route, handler);
+    }
+
+    private void registerGenericHandler(String method, String route, RouteHandler handler) {
+        getRoutes().put(makeKey(method, route), handler);
     }
 
     protected final void registerFileHandler(String fileExt, ContentType type) {
@@ -84,14 +89,22 @@ public abstract class Server {
     private static String makeKey(HttpExchange exchange) {
         String method = exchange.getRequestMethod();
         String path = exchange.getRequestURI().getPath();
-
+        if (path.endsWith("/") && path.length() > 1) {
+            path = path.substring(0, path.length() - 1);
+        }
         int index = path.lastIndexOf(".");
         String extOrPath = index == -1 ? path : path.substring(index).toLowerCase();
         return makeKey(method, extOrPath);
     }
 
     private static String makeKey(String method, String route) {
+        route = ensureStartsWithSlash(route);
         return String.format("%s %s", method.toUpperCase(), route);
+    }
+
+    private static String ensureStartsWithSlash(String route) {
+        if (route.startsWith("."))  return route;
+        return route.startsWith("/") ? route : "/" + route;
     }
 
     protected void respond404(HttpExchange exchange) {
@@ -134,6 +147,12 @@ public abstract class Server {
 
     private static void setContentType(HttpExchange exchange, ContentType contentType) {
         exchange.getResponseHeaders().set("Content-Type", String.valueOf(contentType));
+    }
+
+    protected String getQueryRequest(HttpExchange exchange) {
+        String queryParams = exchange.getRequestURI().getQuery();
+
+        return Objects.nonNull(queryParams) ? queryParams : "";
     }
 
     public final void start() {

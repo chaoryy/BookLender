@@ -2,7 +2,7 @@
     <#if books?has_content>
         <div class="space-y-3">
             <#list books as book>
-                <a href="/book?bookId=${book.id}" class="card flex items-center gap-4 hover:border-sky-400">
+                <a href="/book?id=${book.id}" class="card flex items-center gap-4 hover:border-sky-400">
                     <span class="w-6 text-slate-400">${book?counter}</span>
                     <div class="w-16 h-24 shrink-0 rounded bg-slate-200 overflow-hidden">
                         <#if book.cover?has_content>
