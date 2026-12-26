@@ -5,7 +5,7 @@
     <#if employees?has_content>
         <div class="space-y-3">
             <#list employees as employee>
-                <a href="/employee?employeeId=${employee.id?c}" class="card flex items-center gap-4 hover:border-sky-400">
+                <a href="/employee?id=${employee.id?c}" class="card flex items-center gap-4 hover:border-sky-400">
                     <span class="w-6 text-slate-400">${employee?counter}</span>
                     <div class="flex-1">
                         <h3 class="text-lg font-semibold">${employee.name!""} ${employee.lastName!""}</h3>

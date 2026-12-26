@@ -9,8 +9,7 @@
       102,
       101
     ],
-    "prevBooksId": [
-    ],
+    "prevBooksId": [],
     "role": "USER"
   },
   {
@@ -92,6 +91,16 @@
     "lastName": "Jackson",
     "email": "bobby.jackson@gmail.com",
     "password": "bobby123",
+    "currentBooksId": [],
+    "prevBooksId": [],
+    "role": "USER"
+  },
+  {
+    "id": 9,
+    "name": "Almaz",
+    "lastName": "Bazarbekov",
+    "email": "yaklass.312@almaz.com",
+    "password": "523354123",
     "currentBooksId": [],
     "prevBooksId": [],
     "role": "USER"

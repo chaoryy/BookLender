@@ -15,7 +15,6 @@ import server.enums.ResponseCodes;
 import service.*;
 import utils.CookieUtils;
 import utils.UrlParseUtils;
-
 import java.io.*;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
@@ -31,7 +30,6 @@ public class BookLenderServer extends Server {
     private final Configuration freemarker = initFreeMarker();
     private final SessionService sessionService = new SessionService();
     private final FlashStore flashStore = new FlashStore();
-    private static final int EMPLOYEE_ID = 3;
 
     public BookLenderServer(String host, int port,
                             BookService bookService,
@@ -180,9 +178,16 @@ public class BookLenderServer extends Server {
 
     private void bookHandler(HttpExchange exchange) {
         if (getAuthenticatedEmployee(exchange) == null) return;
+        String strBookId = getQueryParameter(exchange, "id");
         Map<String, Object> data = new HashMap<>();
+        int bookId;
+        try {
+            bookId = Integer.parseInt(strBookId);
+        } catch (NumberFormatException e) {
+            renderTemplate(exchange, ResponseCodes.BAD_REQUEST, "book.ftlh", data);
+            return;
+        }
         String sessionId = CookieUtils.getValue(exchange, "sessionId");
-        int bookId = 103;
         Book book = bookService.getBookById(bookId);
         if (book == null) {
             respond404(exchange);
@@ -195,9 +200,18 @@ public class BookLenderServer extends Server {
 
     private void employeeHandler(HttpExchange exchange) {
         if (getAuthenticatedEmployee(exchange) == null) return;
+        String employeeIdStr = getQueryParameter(exchange, "id");
         Map<String, Object> data = new HashMap<>();
-        Employee employee = checkAndGetEmployeeById(exchange, EMPLOYEE_ID);
+        int employeeId;
+        try {
+            employeeId = Integer.parseInt(employeeIdStr);
+        } catch (NumberFormatException e) {
+            renderTemplate(exchange, ResponseCodes.BAD_REQUEST, "employee.ftlh", data);
+            return;
+        }
+        Employee employee = checkAndGetEmployeeById(exchange, employeeId);
         if (employee == null) {
+            respond404(exchange);
             return;
         }
         data.put("employee", employee);
@@ -251,7 +265,7 @@ public class BookLenderServer extends Server {
         try {
             bookLoanService.borrowBook(bookId, employee.getId());
             flashStore.put(sessionId, "success", "The book has been successfully issued.");
-            redirect(exchange, "/book");
+            redirect(exchange, "/book?id=" + bookId);
         } catch (IOException e) {
             e.printStackTrace();
             sendError500(exchange);
@@ -281,7 +295,7 @@ public class BookLenderServer extends Server {
         try {
             bookLoanService.returnBook(bookId, employee.getId());
             flashStore.put(sessionId, "success", "The book has been successfully returned.");
-            redirect(exchange, "/book");
+            redirect(exchange, "/book?id=" + bookId);
         } catch (IOException e) {
             e.printStackTrace();
             sendError500(exchange);
@@ -411,5 +425,9 @@ public class BookLenderServer extends Server {
         renderTemplate(exchange, ResponseCodes.BAD_REQUEST, "book.ftlh", data);
     }
 
-
+    private String getQueryParameter(HttpExchange exchange, String param) {
+        String query = getQueryRequest(exchange);
+        Map<String, String> params = UrlParseUtils.parseUrlEncoded(query, "&");
+        return params.get(param);
+    }
 }
