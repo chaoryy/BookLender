@@ -29,7 +29,7 @@
     "author": "Brian Goetz",
     "description": "Thread safety, executors, task execution, liveness, performance, and testing concurrent Java programs.",
     "cover": "https://m.media-amazon.com/images/I/41U49RnAkcL._SY445_SX342_ML2_.jpg",
-    "status": "AVAILABLE"
+    "status": "TAKEN"
   },
   {
     "id": 105,
@@ -37,7 +37,7 @@
     "author": "Martin Fowler",
     "description": "Improving the design of existing code through structured transformations and code smell identification.",
     "cover": "https://martinfowler.com/books/refact2.jpg",
-    "status": "TAKEN"
+    "status": "AVAILABLE"
   },
   {
     "id": 106,

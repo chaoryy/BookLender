@@ -45,6 +45,7 @@ public class BookLenderServer extends Server {
     }
 
     private void registerRoutes() {
+        registerGet("/", this::emptyHandler);
         registerGet("/books", this::booksHandler);
         registerGet("/book", this::bookHandler);
         registerGet("/employees", this::employeesHandler);
@@ -60,6 +61,15 @@ public class BookLenderServer extends Server {
         registerPost("/logout", this::logoutHandler);
         registerPost("/take", this::borrowBookHandler);
         registerPost("/return", this::returnBookHandler);
+    }
+
+    private void emptyHandler(HttpExchange exchange) {
+        try {
+            redirect(exchange, "/books");
+        } catch (IOException e) {
+            e.printStackTrace();
+            sendError500(exchange);
+        }
     }
 
     private void profileGetHandler(HttpExchange exchange) {
@@ -223,7 +233,7 @@ public class BookLenderServer extends Server {
             renderTemplate(exchange, ResponseCodes.BAD_REQUEST, "employee.ftlh", data);
             return;
         }
-        Employee employee = checkAndGetEmployeeById(exchange, employeeId);
+        Employee employee = employeeService.getEmployeeById(employeeId);
         if (employee == null) {
             respond404(exchange);
             return;
