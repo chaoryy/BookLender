@@ -106,7 +106,7 @@ public class BookLoanService {
         Employee employee = getEmployeeOrThrow(employeeId);
         Book book = getBookOrThrow(bookId);
         if (!hasBook(employee, bookId)) {
-            throw new IllegalStateException(employee.getName() + " " + employee.getLastName() + "doesn't have " + book.getName());
+            throw new IllegalStateException(employee.getName() + " " + employee.getLastName() + " doesn't have " + book.getName());
         }
         BookLoan activeLoan = bookLoanRepository.getActiveLoanByBookId(bookId);
         if (activeLoan == null || activeLoan.getEmployeeId() != employeeId) {

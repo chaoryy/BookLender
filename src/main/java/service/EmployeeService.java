@@ -43,7 +43,7 @@ public class EmployeeService {
     private void validate(String name, String lastName,
                           String email, String password) {
         if (name == null || name.isBlank() || !NAME_PATTERN.matcher(name.trim()).matches()) {
-            throw new IllegalArgumentException("Name should contain at least 2 letters");
+            throw new IllegalArgumentException("Name should contain at least 2 latin letters");
         }
         if (lastName == null || lastName.isBlank() || !NAME_PATTERN.matcher(lastName.trim()).matches()) {
             throw new IllegalArgumentException("Last name should contain at least 2 letters");
