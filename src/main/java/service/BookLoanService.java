@@ -3,13 +3,13 @@ package service;
 import models.Book;
 import models.BookLoan;
 import models.Employee;
-import models.LoanView;
+import models.views.BookView;
+import models.views.EmployeeView;
+import models.views.LoanView;
 import models.enums.BookLoanStatus;
 import models.enums.BookStatus;
 import repository.BookLoanRepository;
-import utils.FileUtil;
 
-import java.io.File;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -31,10 +31,7 @@ public class BookLoanService {
     }
 
     public List<BookLoan> getAllLoans() {
-        return bookLoanRepository.getAllLoans()
-                .stream()
-                .peek(bookLoan -> bookLoan.getEffectiveStatus())
-                .toList();
+        return bookLoanRepository.getAllLoans();
     }
 
     public BookLoan getLoanById(int id) {
@@ -181,5 +178,32 @@ public class BookLoanService {
                     loan.getReturnDate(), loan.getRealReturnDate(), loan.getStatus()));
         }
         return loanViews;
+    }
+
+    public BookView getBookView(Book book) {
+        if (book == null) return null;
+
+        Employee employee = null;
+
+        for (BookLoan loan : getAllLoans()) {
+            if (loan.getBookId() == book.getId()
+                    && loan.getStatus() == BookLoanStatus.ACTIVE) {
+                employee = employeeService.getEmployeeById(loan.getEmployeeId());
+                break;
+            }
+        }
+
+        return new BookView(book, employee);
+    }
+
+    public List<EmployeeView> getEmployeesViews() {
+        List<EmployeeView> employeeViews =  new ArrayList<>();
+        for (Employee employee : employeeService.getAllEmployees()) {
+            List<Book> currentBooks = employee.getCurrentBooksId().stream()
+                    .map(bookService::getBookById)
+                    .toList();
+            employeeViews.add(new EmployeeView(employee, currentBooks));
+        }
+        return employeeViews;
     }
 }

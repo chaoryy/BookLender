@@ -1,3 +1,4 @@
+
 <#import "components/layout.ftlh" as layout>
 
 <@layout.page title=(book.name)!"Book" activePage="books">
@@ -13,6 +14,13 @@
                 <h1>${book.name!""}</h1>
                 <p class="text-slate-500">Author: ${book.author!""}</p>
                 <p class="leading-relaxed whitespace-pre-line">${book.description!""}</p>
+
+                <#if bookView.currentEmployee??>
+                    <p class="text-sm text-slate-500">
+                        Taken by: ${bookView.currentEmployee.name!""} ${bookView.currentEmployee.lastName!""}
+                    </p>
+                </#if>
+
                 <div class="flex flex-wrap gap-3 pt-4">
                     <form action="/return" method="post">
                         <input type="hidden" name="bookId" value="${book.id}">

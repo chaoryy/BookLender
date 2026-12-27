@@ -1,4 +1,3 @@
-
 [
   {
     "id": 1,
@@ -6,9 +5,14 @@
     "lastName": "Morgan",
     "email": "alex.morgan@example.com",
     "password": "password123",
-    "role": "USER",
-    "currentBooksId": [101, 102],
-    "prevBooksId": [103]
+    "currentBooksId": [
+      101,
+      102
+    ],
+    "prevBooksId": [
+      103
+    ],
+    "role": "USER"
   },
   {
     "id": 2,
@@ -16,9 +20,15 @@
     "lastName": "Wilson",
     "email": "emma.wilson@example.com",
     "password": "password123",
-    "role": "USER",
-    "currentBooksId": [104],
-    "prevBooksId": [101, 105]
+    "currentBooksId": [
+      104,
+      106
+    ],
+    "prevBooksId": [
+      101,
+      105
+    ],
+    "role": "USER"
   },
   {
     "id": 3,
@@ -26,8 +36,12 @@
     "lastName": "Brown",
     "email": "daniel.brown@example.com",
     "password": "password123",
-    "role": "ADMIN",
-    "currentBooksId": [103],
-    "prevBooksId": [105]
+    "currentBooksId": [
+      103
+    ],
+    "prevBooksId": [
+      105
+    ],
+    "role": "ADMIN"
   }
 ]

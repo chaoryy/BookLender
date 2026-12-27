@@ -26,7 +26,7 @@ public class UrlParseUtils {
     static Optional<Map.Entry<String, String>> decode(String kv) {
         if (!kv.contains("=")) return Optional.empty();
 
-        String[] pairs = kv.split("=");
+        String[] pairs = kv.split("=", 2);
         if (pairs.length != 2) return Optional.empty();
 
         Charset utf8 = StandardCharsets.UTF_8;

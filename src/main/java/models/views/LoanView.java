@@ -1,5 +1,7 @@
-package models;
+package models.views;
 
+import models.Book;
+import models.Employee;
 import models.enums.BookLoanStatus;
 
 import java.time.LocalDate;

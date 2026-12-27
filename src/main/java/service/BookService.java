@@ -2,6 +2,7 @@ package service;
 
 import models.Book;
 import models.enums.BookStatus;
+import models.views.BookView;
 import repository.BookRepository;
 
 import java.io.IOException;
