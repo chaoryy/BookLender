@@ -17,10 +17,10 @@
                         <tr class="border-b border-slate-100">
                             <td class="px-3 py-3">${loan.id?c}</td>
                             <td class="px-3">
-                                <a href="/book?bookId=${loan.bookId?c}" class="link">${(loan.book.name)!("Book #" + loan.bookId?c)}</a>
+                                <a href="/book?id=${loan.bookId?c}" class="link">${(loan.book.name)!("Book #" + loan.bookId?c)}</a>
                             </td>
                             <td class="px-3">
-                                <a href="/employee?employeeId=${loan.employeeId?c}" class="link">
+                                <a href="/employee?id=${loan.employeeId?c}" class="link">
                                     <#if loan.employee??>${loan.employee.name!""} ${loan.employee.lastName!""}<#else>Employee #${loan.employeeId?c}</#if>
                                 </a>
                             </td>
@@ -28,13 +28,21 @@
                             <td class="px-3">${(loan.returnDate)!"—"}</td>
                             <td class="px-3">${(loan.realReturnDate)!"—"}</td>
                             <td class="px-3">
-                                <#if loan.status??>
-                                    <#switch loan.status.name()>
-                                        <#case "ACTIVE"><#assign color = "bg-amber-100 text-amber-800"><#break>
-                                        <#case "OVERDUE"><#assign color = "bg-red-100 text-red-800"><#break>
-                                        <#default><#assign color = "bg-green-100 text-green-800">
+                                <#if loan.effectiveStatus??>
+                                    <#switch loan.effectiveStatus.name()>
+                                        <#case "ACTIVE">
+                                            <#assign color = "bg-amber-100 text-amber-800">
+                                            <#break>
+                                        <#case "OVERDUE">
+                                            <#assign color = "bg-red-100 text-red-800">
+                                            <#break>
+                                        <#default>
+                                            <#assign color = "bg-green-100 text-green-800">
                                     </#switch>
-                                    <span class="rounded-full px-3 py-1 ${color}">${loan.status.status}</span>
+
+                                    <span class="rounded-full px-3 py-1 ${color}">
+        ${loan.effectiveStatus.name()}
+    </span>
                                 <#else>
                                     —
                                 </#if>

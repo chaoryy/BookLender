@@ -31,7 +31,10 @@ public class BookLoanService {
     }
 
     public List<BookLoan> getAllLoans() {
-        return bookLoanRepository.getAllLoans();
+        return bookLoanRepository.getAllLoans()
+                .stream()
+                .peek(bookLoan -> bookLoan.getEffectiveStatus())
+                .toList();
     }
 
     public BookLoan getLoanById(int id) {
