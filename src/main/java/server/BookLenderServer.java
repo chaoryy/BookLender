@@ -4,17 +4,19 @@ import freemarker.template.Configuration;
 import freemarker.template.Template;
 import freemarker.template.TemplateException;
 import freemarker.template.TemplateExceptionHandler;
-
 import com.sun.net.httpserver.HttpExchange;
 import models.Book;
 import models.Cookie;
 import models.Employee;
 import models.enums.Role;
+import models.views.BookView;
+import models.views.EmployeeView;
 import server.enums.ContentType;
 import server.enums.ResponseCodes;
 import service.*;
 import utils.CookieUtils;
 import utils.UrlParseUtils;
+
 import java.io.*;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
@@ -52,9 +54,9 @@ public class BookLenderServer extends Server {
         registerGet("/loans", this::loansHandler);
         registerGet("/register", this::registerGetHandler);
         registerPost("/register", this::registerPostHandler);
-        registerGet("/login",this::loginGetHandler);
+        registerGet("/login", this::loginGetHandler);
         registerPost("/login", this::loginPostHandler);
-        registerGet("/profile",this::profileGetHandler);
+        registerGet("/profile", this::profileGetHandler);
         registerPost("/logout", this::logoutHandler);
         registerPost("/take", this::borrowBookHandler);
         registerPost("/return", this::returnBookHandler);
@@ -66,7 +68,7 @@ public class BookLenderServer extends Server {
 
         Map<String, Object> data = new HashMap<>();
         data.put("employee", employee);
-        renderTemplate(exchange, ResponseCodes.OK,"profile.ftlh", data);
+        renderTemplate(exchange, ResponseCodes.OK, "profile.ftlh", data);
     }
 
     private void logoutHandler(HttpExchange exchange) {
@@ -97,7 +99,7 @@ public class BookLenderServer extends Server {
             return;
         }
         Map<String, Object> data = new HashMap<>();
-        renderTemplate(exchange, ResponseCodes.OK, "login.ftlh",data);
+        renderTemplate(exchange, ResponseCodes.OK, "login.ftlh", data);
     }
 
     private void loginPostHandler(HttpExchange exchange) {
@@ -125,7 +127,7 @@ public class BookLenderServer extends Server {
 
     private void registerGetHandler(HttpExchange exchange) {
         Map<String, Object> data = new HashMap<>();
-        renderTemplate(exchange, ResponseCodes.OK,"register.ftlh", data);
+        renderTemplate(exchange, ResponseCodes.OK, "register.ftlh", data);
     }
 
     private void registerPostHandler(HttpExchange exchange) {
@@ -141,7 +143,7 @@ public class BookLenderServer extends Server {
             renderTemplate(exchange, ResponseCodes.OK, "success.ftlh", data);
         } catch (IllegalArgumentException e) {
             data.put("error", e.getMessage());
-            renderTemplate(exchange, ResponseCodes.BAD_REQUEST,"register.ftlh", data);
+            renderTemplate(exchange, ResponseCodes.BAD_REQUEST, "register.ftlh", data);
         } catch (IOException e) {
             e.printStackTrace();
             sendError500(exchange);
@@ -164,20 +166,28 @@ public class BookLenderServer extends Server {
 
     private void booksHandler(HttpExchange exchange) {
         if (getAuthenticatedEmployee(exchange) == null) return;
+
         Map<String, Object> data = new HashMap<>();
-        data.put("books", bookService.getAllBooks());
-        renderTemplate(exchange, ResponseCodes.OK,"books.ftlh", data);
+
+        data.put("books", bookService.getAllBooks()
+                .stream()
+                .map(bookLoanService::getBookView)
+                .toList());
+
+        renderTemplate(exchange, ResponseCodes.OK, "books.ftlh", data);
     }
 
     private void employeesHandler(HttpExchange exchange) {
         if (getAuthenticatedEmployee(exchange) == null) return;
+        List<EmployeeView> employees = bookLoanService.getEmployeesViews();
         Map<String, Object> data = new HashMap<>();
-        data.put("employees", employeeService.getAllEmployees());
+        data.put("employees", employees);
         renderTemplate(exchange, ResponseCodes.OK, "employees.ftlh", data);
     }
 
     private void bookHandler(HttpExchange exchange) {
-        if (getAuthenticatedEmployee(exchange) == null) return;
+        Employee currentEmployee = getAuthenticatedEmployee(exchange);
+        if (currentEmployee == null) return;
         String strBookId = getQueryParameter(exchange, "id");
         Map<String, Object> data = new HashMap<>();
         int bookId;
@@ -193,9 +203,13 @@ public class BookLenderServer extends Server {
             respond404(exchange);
             return;
         }
+        BookView bookView = bookLoanService.getBookView(book);
+
         data.put("book", book);
+        data.put("bookView", bookView);
+        data.put("currentEmployee", currentEmployee);
         data.put("flash", flashStore.consume(sessionId));
-        renderTemplate(exchange, ResponseCodes.OK,"book.ftlh", data);
+        renderTemplate(exchange, ResponseCodes.OK, "book.ftlh", data);
     }
 
     private void employeeHandler(HttpExchange exchange) {
@@ -215,7 +229,7 @@ public class BookLenderServer extends Server {
             return;
         }
         data.put("employee", employee);
-        renderTemplate(exchange, ResponseCodes.OK,"employee.ftlh", data);
+        renderTemplate(exchange, ResponseCodes.OK, "employee.ftlh", data);
     }
 
     private void employeeBookHandler(HttpExchange exchange,
@@ -294,7 +308,7 @@ public class BookLenderServer extends Server {
             e.printStackTrace();
             sendError500(exchange);
         } catch (IllegalStateException e) {
-            renderBookWithError(exchange, book, e.getMessage());
+            renderBookWithError(exchange, book, employee, e.getMessage());
         }
     }
 
@@ -324,7 +338,7 @@ public class BookLenderServer extends Server {
             e.printStackTrace();
             sendError500(exchange);
         } catch (IllegalStateException e) {
-            renderBookWithError(exchange, book, e.getMessage());
+            renderBookWithError(exchange, book, employee, e.getMessage());
         }
     }
 
@@ -438,14 +452,23 @@ public class BookLenderServer extends Server {
         }
     }
 
-    private void renderBookWithError(HttpExchange exchange, Book book, String message) {
+    private void renderBookWithError(
+            HttpExchange exchange,
+            Book book,
+            Employee currentEmployee,
+            String message
+    ) {
         if (book == null) {
             respond404(exchange);
             return;
         }
+
         Map<String, Object> data = new HashMap<>();
         data.put("book", book);
+        data.put("bookView", bookLoanService.getBookView(book));
+        data.put("currentEmployee", currentEmployee);
         data.put("error", message);
+
         renderTemplate(exchange, ResponseCodes.BAD_REQUEST, "book.ftlh", data);
     }
 
