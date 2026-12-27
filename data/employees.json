@@ -1,108 +1,33 @@
+
 [
   {
     "id": 1,
-    "name": "Liam",
-    "lastName": "Miller",
-    "email": "liam.miller@gmail.com",
-    "password": "liam123",
-    "currentBooksId": [
-      102,
-      101
-    ],
-    "prevBooksId": [],
-    "role": "USER"
+    "name": "Alex",
+    "lastName": "Morgan",
+    "email": "alex.morgan@example.com",
+    "password": "password123",
+    "role": "USER",
+    "currentBooksId": [101, 102],
+    "prevBooksId": [103]
   },
   {
     "id": 2,
-    "name": "Sophia",
-    "lastName": "Taylor",
-    "email": "sophia.taylor@gmail.com",
-    "password": "sophia123",
-    "currentBooksId": [],
-    "prevBooksId": [
-      101,
-      104
-    ],
-    "role": "ADMIN"
+    "name": "Emma",
+    "lastName": "Wilson",
+    "email": "emma.wilson@example.com",
+    "password": "password123",
+    "role": "USER",
+    "currentBooksId": [104],
+    "prevBooksId": [101, 105]
   },
   {
     "id": 3,
-    "name": "Noah",
-    "lastName": "Anderson",
-    "email": "noah.anderson@gmail.com",
-    "password": "noah123",
-    "currentBooksId": [
-      103
-    ],
-    "prevBooksId": [
-      105,
-      106
-    ],
-    "role": "USER"
-  },
-  {
-    "id": 4,
-    "name": "Emma",
-    "lastName": "Wilson",
-    "email": "emma.wilson@gmail.com",
-    "password": "emma123",
-    "currentBooksId": [
-      105
-    ],
-    "prevBooksId": [],
-    "role": "USER"
-  },
-  {
-    "id": 5,
-    "name": "Lucas",
+    "name": "Daniel",
     "lastName": "Brown",
-    "email": "lucas.brown@gmail.com",
-    "password": "lucas123",
-    "currentBooksId": [],
-    "prevBooksId": [
-      102,
-      103
-    ],
-    "role": "ADMIN"
-  },
-  {
-    "id": 6,
-    "name": "Jack",
-    "lastName": "Smith",
-    "email": "jack.smith@gmail.com",
-    "password": "jack123",
-    "currentBooksId": [],
-    "prevBooksId": [],
-    "role": "USER"
-  },
-  {
-    "id": 7,
-    "name": "Stacy",
-    "lastName": "Fisher",
-    "email": "stacy.fisher@gmail.com",
-    "password": "stacy123",
-    "currentBooksId": [],
-    "prevBooksId": [],
-    "role": "USER"
-  },
-  {
-    "id": 8,
-    "name": "Bobby",
-    "lastName": "Jackson",
-    "email": "bobby.jackson@gmail.com",
-    "password": "bobby123",
-    "currentBooksId": [],
-    "prevBooksId": [],
-    "role": "USER"
-  },
-  {
-    "id": 9,
-    "name": "Almaz",
-    "lastName": "Bazarbekov",
-    "email": "yaklass.312@almaz.com",
-    "password": "523354123",
-    "currentBooksId": [],
-    "prevBooksId": [],
-    "role": "USER"
+    "email": "daniel.brown@example.com",
+    "password": "password123",
+    "role": "ADMIN",
+    "currentBooksId": [103],
+    "prevBooksId": [105]
   }
 ]

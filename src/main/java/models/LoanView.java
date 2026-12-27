@@ -3,6 +3,7 @@ package models;
 import models.enums.BookLoanStatus;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 
 public class LoanView {
     private final int id;
@@ -63,6 +64,18 @@ public class LoanView {
 
     public BookLoanStatus getStatus() {
         return status;
+    }
+
+    public BookLoanStatus getEffectiveStatus() {
+        if (realReturnDate != null) {
+            return BookLoanStatus.RETURNED;
+        }
+
+        if (returnDate.isBefore(LocalDate.now(ZoneId.of("Asia/Bishkek")))) {
+            return BookLoanStatus.OVERDUE;
+        }
+
+        return BookLoanStatus.ACTIVE;
     }
 
     public void setBookId(int bookId) {

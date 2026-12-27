@@ -92,6 +92,17 @@ public class BookLoan {
         this.status = status;
     }
 
+    public BookLoanStatus getEffectiveStatus() {
+        if (realReturnDate != null) {
+            return BookLoanStatus.RETURNED;
+        }
+        if (returnDate.isBefore(LocalDate.now(ZoneId.of("Asia/Bishkek")))) {
+            return BookLoanStatus.OVERDUE;
+        }
+
+        return BookLoanStatus.ACTIVE;
+    }
+
     @Override
     public String toString() {
         return "BookLoan{" +

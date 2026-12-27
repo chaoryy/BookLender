@@ -233,15 +233,39 @@ public class BookLenderServer extends Server {
     }
 
     private void currentBooksHandler(HttpExchange exchange) {
-        Employee employee = getAuthenticatedEmployee(exchange);
-        if (employee == null) return;
-        employeeBookHandler(exchange, employee.getId(), Employee::getCurrentBooksId, "current.ftlh");
+        if (getAuthenticatedEmployee(exchange) == null) return;
+        String employeeIdStr = getQueryParameter(exchange, "id");
+        Map<String, Object> data = new HashMap<>();
+        int employeeId;
+        try {
+            employeeId = Integer.parseInt(employeeIdStr);
+        } catch (NumberFormatException e) {
+            renderTemplate(exchange, ResponseCodes.BAD_REQUEST, "employee.ftlh", data);
+            return;
+        }
+        if (employeeService.getEmployeeById(employeeId) == null) {
+            respond404(exchange);
+            return;
+        }
+        employeeBookHandler(exchange, employeeId, Employee::getCurrentBooksId, "current.ftlh");
     }
 
     private void prevBooksHandler(HttpExchange exchange) {
-        Employee employee = getAuthenticatedEmployee(exchange);
-        if (employee == null) return;
-        employeeBookHandler(exchange, employee.getId(), Employee::getPrevBooksId, "previous.ftlh");
+        if (getAuthenticatedEmployee(exchange) == null) return;
+        String employeeIdStr = getQueryParameter(exchange, "id");
+        Map<String, Object> data = new HashMap<>();
+        int employeeId;
+        try {
+            employeeId = Integer.parseInt(employeeIdStr);
+        } catch (NumberFormatException e) {
+            renderTemplate(exchange, ResponseCodes.BAD_REQUEST, "employee.ftlh", data);
+            return;
+        }
+        if (employeeService.getEmployeeById(employeeId) == null) {
+            respond404(exchange);
+            return;
+        }
+        employeeBookHandler(exchange, employeeId, Employee::getPrevBooksId, "previous.ftlh");
     }
 
     private void borrowBookHandler(HttpExchange exchange) {
